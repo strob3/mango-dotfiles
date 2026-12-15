@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+mmsg dispatch switch_layout || exit 1
+
+# read current layout
+monitor="HDMI-A-1"
+symbol=$(mmsg get monitor "$monitor" | jq -r '.layout_symbol')
+
+# resolve layout name
+case "$symbol" in
+    T)  layout="Tile" ;;
+    F)  layout="Floating" ;;
+    S)  layout="Scroller" ;;
+    VS) layout="Vertical Scroller" ;;
+    VT) layout="Vertical Tile" ;;
+    CT) layout="Center Tile" ;;
+    M)  layout="Monocle" ;;
+    G)  layout="Grid" ;;
+    K)  layout="Deck" ;;
+    DW|D) layout="Dwindle" ;;
+    *)  layout="$symbol" ;;
+esac
+
+# done
+noctalia msg notification-show \
+    '{"summary":"Layout","body":"'"$layout"'","urgency":"low","timeout_ms":1500,"icon":"view-grid"}'
