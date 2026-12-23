@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEME="${1:-noctalia}"
+THEME_FILE="$HOME/.config/cava/themes/$THEME"
+CONFIG_FILE="$HOME/.config/cava/config"
+
+if [[ ! -f "$THEME_FILE" ]]; then
+    echo "Theme '$THEME' not found in ~/.config/cava/themes/" >&2
+    exit 1
+fi
+
+# remove existing [color] block to end of file, then append theme
+sed -i '/^\[color\]/,$d' "$CONFIG_FILE"
+cat "$THEME_FILE" >> "$CONFIG_FILE"
+
+# add gradient_count matching theme's gradient_color_* entries if missing
+COUNT=$(grep -cE '^gradient_color_[0-9]+[[:space:]]*=' "$THEME_FILE" || true)
+if (( COUNT > 0 )) && ! grep -q '^gradient_count[[:space:]]*=' "$THEME_FILE"; then
+    sed -i "/^\[color\]/a gradient_count = $COUNT" "$CONFIG_FILE"
+fi
+
+pkill -USR1 cava 2>/dev/null || true
+echo "Applied '$THEME' to cava."
